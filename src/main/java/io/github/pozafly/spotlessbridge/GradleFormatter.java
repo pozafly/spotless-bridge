@@ -9,7 +9,7 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Evaluates Gradle only on the first request, changed configuration, or a newly encountered target. */
+/** Evaluates Gradle on first load, configuration changes, new targets, or daemon restarts. */
 public final class GradleFormatter implements AutoCloseable {
     private static final Set<String> IGNORED =
             Set.of(".git", ".idea", ".gradle", "build", "out", "node_modules", ".venv");
@@ -30,7 +30,7 @@ public final class GradleFormatter implements AutoCloseable {
      * @param root existing Gradle root project directory
      * @param javaHome JDK home used to launch the project's Gradle wrapper
      * @param extraWatch additional configuration paths watched by this client
-     * @param importing callback invoked before this client evaluates Gradle
+     * @param importing callback invoked before loading configuration, except when only restarting the daemon
      * @throws IOException if the project root cannot be resolved or daemon state cannot be created
      */
     public GradleFormatter(Path root, Path javaHome, List<Path> extraWatch, Runnable importing) throws IOException {
@@ -67,7 +67,7 @@ public final class GradleFormatter implements AutoCloseable {
     }
 
     private Properties prepare(List<Path> files) throws IOException {
-        Properties endpoint = null;
+        Properties endpoint;
         try {
             endpoint = SharedDaemon.endpoint(root);
             Properties latest = SharedDaemon.metadata(endpoint);
@@ -75,24 +75,32 @@ public final class GradleFormatter implements AutoCloseable {
             if (metadata == null || !metadata.getProperty("fingerprint").equals(latest.getProperty("fingerprint")))
                 excluded.clear();
             metadata = latest;
-            // Load the snapshot's watch roots first, then hash once for the entire request.
-            String shared = fingerprint(root, watchedRoots, List.of());
-            String current = extraWatch.isEmpty() ? shared : fingerprint();
-            boolean unknown = files.stream().anyMatch(file ->
-                    !metadata.containsKey("target." + file) && !excluded.contains(file));
-            boolean changed = !metadata.getProperty("fingerprint").equals(shared)
-                    || (fingerprint != null && !current.equals(fingerprint));
-            if (unknown || changed || SharedDaemon.status(root) < 0) endpoint = null;
-            else fingerprint = current;
         } catch (IOException unavailable) {
+            // An idle shutdown removes the endpoint. Keep the last snapshot only to classify the reload.
             endpoint = null;
         }
-        if (endpoint == null) {
-            // Metadata may add external included builds to the watched roots. Compare the same scope before/after Gradle.
-            reload(fingerprint());
-            endpoint = SharedDaemon.endpoint(root);
+
+        String shared = fingerprint(root, watchedRoots, List.of());
+        String current = extraWatch.isEmpty() ? shared : fingerprint();
+        boolean needsConfiguration = metadata == null
+                || !shared.equals(metadata.getProperty("fingerprint"))
+                || (fingerprint != null && !current.equals(fingerprint))
+                || files.stream().anyMatch(file -> !metadata.containsKey("target." + file) && !excluded.contains(file));
+        if (!needsConfiguration && endpoint != null && daemonRunning()) {
+            fingerprint = current;
+            return endpoint;
         }
-        return endpoint;
+
+        reload(current, needsConfiguration || fingerprint == null);
+        return SharedDaemon.endpoint(root);
+    }
+
+    private boolean daemonRunning() {
+        try {
+            return SharedDaemon.status(root) >= 0;
+        } catch (IOException unavailable) {
+            return false;
+        }
     }
 
     /**
@@ -163,11 +171,11 @@ public final class GradleFormatter implements AutoCloseable {
         }
     }
 
-    private void reload(String before) throws IOException {
+    private void reload(String before, boolean notifyImport) throws IOException {
         fingerprint = null;
         metadata = null;
         excluded.clear();
-        importing.run();
+        if (notifyImport) importing.run();
         Path log = Files.createTempFile(cacheDirectory, "gradle-start-", ".log");
         Path java = javaHome.resolve("bin").resolve(isWindows() ? "java.exe" : "java");
         Path wrapper = root.resolve("gradle/wrapper/gradle-wrapper.jar");
