@@ -126,10 +126,11 @@ binary compatibility errors, forbidden API usage and deprecated API usage fail v
 checks that the ZIP has not changed during verification. The public `Application.runReadAction` API preserves
 existing read locking and 2025.3 compatibility.
 
-CI builds the ZIP once, then seven verifier jobs download the same artifact and check its SHA-256 before
-and after verification. SDK downloads are also hash-checked. The existing 11 engine jobs remain independent
-of IDE SDKs. The verification workflow does not publish. Tag releases reuse these checks and upload the verified
-ZIP to Marketplace; see the [release guide (Korean)](maintenance.md).
+Pull requests check the CLI and formatter on Linux. On `main`, CI runs all 11 engine combinations and builds
+the IntelliJ ZIP once. Seven verifier jobs check the same ZIP's SHA-256 before and after verification.
+SDK downloads are also hash-checked. Tag releases reuse the successful `main` run and its artifacts for the
+exact same commit. If either is unavailable, the release runs the full suite before publishing.
+See the [release guide (Korean)](maintenance.md).
 
 Safe Mode blocks formatting, including cached clients. Trust must be granted through IntelliJ's UI.
 The regression tests mock the trust response. Binary verification does not replace testing actual Safe Mode,

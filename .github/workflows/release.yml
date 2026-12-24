@@ -16,16 +16,18 @@ on:
         options: [all, plugin-portal, maven-central, jetbrains-marketplace]
         default: all
 permissions:
-  contents: write
+  contents: read
+  actions: read
 concurrency:
   group: release
   cancel-in-progress: false
 jobs:
   prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 65
     outputs:
       version: ${{ steps.config.outputs.version }}
+      verification_run_id: ${{ steps.verification.outputs.run_id }}
     env:
       PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
       RELEASE_REPOSITORY: ${{ inputs.repository || 'all' }}
@@ -73,24 +75,42 @@ jobs:
             fi
           done
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Find a complete main verification for this tag
+        if: github.ref_type == 'tag'
+        id: verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/find-verification-run.sh
   verify:
     needs: prepare
+    if: needs.prepare.outputs.verification_run_id == ''
     uses: ./.github/workflows/verify.yml
     permissions:
       contents: read
   publish:
     needs: [prepare, verify]
+    # A skipped verification is valid only when prepare selected a verified main run.
+    if: >-
+      !cancelled() && needs.prepare.result == 'success' &&
+      ((needs.prepare.outputs.verification_run_id != '' && needs.verify.result == 'skipped') ||
+       (needs.prepare.outputs.verification_run_id == '' && needs.verify.result == 'success'))
+    permissions:
+      contents: write
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
       RELEASE_REPOSITORY: ${{ inputs.repository || 'all' }}
       RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+      VERIFICATION_RUN_ID: ${{ needs.prepare.outputs.verification_run_id || github.run_id }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         if: env.RELEASE_REPOSITORY != 'jetbrains-marketplace'
         with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.VERIFICATION_RUN_ID }}
           pattern: native-*
           merge-multiple: true
           path: build/native
@@ -103,14 +123,16 @@ jobs:
         if: env.RELEASE_REPOSITORY == 'all' || env.RELEASE_REPOSITORY == 'jetbrains-marketplace'
         uses: actions/download-artifact@v8
         with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.VERIFICATION_RUN_ID }}
           name: spotless-bridge-intellij-zip
           path: build/distributions/
       - name: Check verified IntelliJ ZIP
         if: env.RELEASE_REPOSITORY == 'all' || env.RELEASE_REPOSITORY == 'jetbrains-marketplace'
         run: |
           cd build/distributions
-          sha256sum --check SHA256SUMS
           test -s "spotless-bridge-$RELEASE_VERSION.zip"
+          sha256sum "spotless-bridge-$RELEASE_VERSION.zip" | cmp - SHA256SUMS
       - name: Extract release notes from CHANGELOG.md
         if: env.PUBLISH == 'true'
         run: |

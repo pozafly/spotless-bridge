@@ -1,6 +1,5 @@
 name: Spotless Bridge verification
 on:
-  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -84,9 +83,11 @@ jobs:
         id: targets
         run: |
           echo "versions=$(jq -c '[.[].version]' gradle/idea-compatibility.json)" >> "$GITHUB_OUTPUT"
-          echo "IDEA_VERSION=$(jq -r '.[0].version' gradle/idea-compatibility.json)" >> "$GITHUB_ENV"
-          echo "IDEA_SHA256=$(jq -r '.[0].sha256' gradle/idea-compatibility.json)" >> "$GITHUB_ENV"
-          echo "PLUGIN_VERSION=$(sed -n 's/^version=//p' gradle.properties)" >> "$GITHUB_ENV"
+          {
+            echo "IDEA_VERSION=$(jq -r '.[0].version' gradle/idea-compatibility.json)"
+            echo "IDEA_SHA256=$(jq -r '.[0].sha256' gradle/idea-compatibility.json)"
+            echo "PLUGIN_VERSION=$(sed -n 's/^version=//p' gradle.properties)"
+          } >> "$GITHUB_ENV"
       - name: Download minimum IntelliJ SDK
         run: |
           archive="$RUNNER_TEMP/idea.tar.gz"

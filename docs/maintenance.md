@@ -55,6 +55,19 @@ Spotless 내부 API 변경이나 직렬화 불가 단계는 허용 범위 안에
   배치 전체를 포맷한 뒤 저장합니다. 저장 중 나중 파일에서 실패하면 이미 저장한 파일은 롤백하지 않습니다.
 - 시작된 프로세스의 파일과 네트워크 접근은 샌드박스화하지 않습니다. 신뢰하는 프로젝트 빌드에서 사용합니다.
 
+## GitHub Actions 실행 순서
+
+| 시점 | 워크플로 | 실행 내용 |
+| --- | --- | --- |
+| 작업 브랜치 push | 없음 | 열린 PR이 있으면 아래 PR 검사를 실행합니다. |
+| PR 생성, 재개, 커밋 추가 | `pull-request.yml` | Linux x64, JDK 21, 소비 프로젝트 Gradle 8.14.6 한 조합에서 `nativeSmokeTest check`를 실행합니다. 같은 PR의 이전 검사는 취소합니다. |
+| `main` push | `verify.yml` | 네이티브 6개, 엔진 11개 조합, IntelliJ ZIP 빌드 1개, IDE 호환성 7개로 총 25개 작업을 실행합니다. |
+| 버전 태그 push | `release.yml` | 같은 커밋의 전체 검증 결과와 산출물을 재사용합니다. 재사용할 수 없으면 전체 검증을 실행한 뒤 배포합니다. |
+| 매주 월요일 03:00 UTC | `spotless-latest.yml` | 최신 Spotless 버전으로 호환성을 확인합니다. |
+
+PR 검사에는 IDE SDK가 필요하지 않습니다. 병합 전에 전체 검증이 필요하면 작업 브랜치에서 `verify.yml`을 수동 실행하세요.
+배포할 때는 `main`에서 검증을 통과한 커밋에 태그를 붙입니다. 예를 들어 스쿼시 병합 후에는 PR의 마지막 커밋과 병합 커밋의 SHA가 다릅니다.
+
 ## 회귀 검증
 
 ```sh
@@ -157,9 +170,14 @@ Linux는 musl로 정적 링크합니다. CI는 여섯 플랫폼의 CLI를 포함
 
 ## Plugin Portal, Maven Central, JetBrains Marketplace 릴리스
 
-`release.yml`은 `v<version>` 태그를 push하면 먼저 버전과 필요한 Secret을 검사합니다.
-이어서 같은 태그의 `verify.yml`을 호출해 네이티브 클라이언트 여섯 개, Gradle/JDK 조합,
-IntelliJ 테스트와 일곱 IDE 버전의 호환성을 검증합니다. 모든 검사가 성공해야 배포를 시작합니다.
+`release.yml`은 태그와 버전이 일치하는지, 필요한 Secret이 있는지 확인합니다.
+`scripts/find-verification-run.sh`는 같은 저장소의 `main` push 또는 수동 실행으로 시작한 `verify.yml`만 조회합니다.
+태그가 가리키는 커밋 SHA와 정확히 일치하고 성공한 실행 하나에 네이티브 CLI 6개와 `spotless-bridge-intellij-zip`이 모두 남아 있어야 합니다.
+실행 중인 검증이 있으면 최대 1시간 기다립니다. 사용할 수 있는 실행이 없거나 산출물이 누락 또는 만료된 경우 태그에서 전체 검증을 실행합니다.
+
+실행 요약에서 선택된 검증 실행 링크 또는 전체 검증을 다시 실행한 이유를 확인할 수 있습니다.
+배포 작업은 선택한 실행 또는 이번 전체 검증에서 산출물을 내려받습니다. 다운로드에 실패하거나 파일 검사에 실패하면 배포를 중단합니다.
+Gradle 플러그인은 검증된 네이티브 CLI를 포함해 패키징하고 서명합니다. IntelliJ ZIP은 버전과 SHA-256을 확인해 그대로 사용합니다.
 
 Plugin Portal → Maven Central → JetBrains Marketplace 순서로 배포합니다.
 Central은 서명한 구현 JAR와 plugin marker를 `AUTOMATIC` 방식으로 업로드하고 `PUBLISHED`까지 확인합니다.
@@ -207,19 +225,21 @@ Central 인증에는 [User Token](https://central.sonatype.com/usertoken)을 사
 릴리스할 때는 `gradle.properties`, `native/Cargo.toml`, `native/Cargo.lock`의 버전을 맞추고 `CHANGELOG.md`에 해당 버전의
 변경 내역을 작성합니다. 배포 전에는 `Unreleased`로 두고, 실제 릴리스할 때 배포 날짜로 바꿉니다.
 IntelliJ 업데이트 노트는 `src/idea/resources/META-INF/plugin.xml`의 `change-notes`에 작성합니다.
-워크플로 변경과 버전 변경을 커밋하고 push한 뒤 해당 커밋에 태그를 붙입니다.
-예를 들어 다음 새 버전은 아래처럼 배포합니다.
+버전과 배포 문서를 같은 PR에 포함해 `main`에 병합합니다. `main`의 전체 검증이 성공하면
+실행 페이지에서 확인한 커밋 SHA를 사용합니다. 다음 예시의 `sha`를 해당 값으로 바꾸세요.
 
 ```sh
-git tag v0.2.4
-git push origin v0.2.4
+git fetch origin main
+sha='검증을_통과한_커밋_SHA'
+version=$(git show "$sha:gradle.properties" | sed -n 's/^version=//p')
+git tag -a "v$version" "$sha" -m "Spotless Bridge $version" && git push origin "refs/tags/v$version"
 ```
 
 태그 push의 기본 대상은 `all`입니다. 세 곳에 실제로 업로드해 배포를 진행하며, 이미 공개된 태그를 옮기거나
 같은 버전을 덮어쓰지 않습니다. 이 자동화가 포함된 새 커밋에 다음 버전 태그를 붙여야 합니다.
-기존 `v0.2.2` 태그는 당시 워크플로를 실행하므로 이 자동화가 적용되지 않습니다.
+기존 `v0.2.4`까지의 태그는 당시 워크플로를 실행하므로 `main` 검증 결과를 재사용하지 않습니다.
 
-수동 `Run workflow`는 `publish=false`가 기본입니다. 전체 검증 후 선택한 대상의 패키지를 준비하며,
+수동 `Run workflow`는 `publish=false`가 기본입니다. 브랜치에서는 전체 검증을 실행하고 태그에서는 위 재사용 조건을 적용합니다.
 Plugin Portal 대상은 `--validate-only`를 실행합니다. Central과 Marketplace에 업로드하지 않으며 GitHub Release도 생성하지 않습니다.
 검증 모드는 외부 서버의 업로드 인증이나 승인까지 확인하지 않습니다.
 
@@ -236,12 +256,12 @@ Plugin Portal 대상은 `--validate-only`를 실행합니다. Central과 Marketp
 예를 들어 Gradle 쪽 배포는 성공하고 Marketplace 업로드만 실패했다면:
 
 ```sh
-gh workflow run release.yml --ref v0.2.4 -f publish=true -f repository=jetbrains-marketplace
+gh workflow run release.yml --ref "v$version" -f publish=true -f repository=jetbrains-marketplace
 ```
 
 Central만 실패했다면 `repository=maven-central`, Plugin Portal만 실패했다면 `repository=plugin-portal`을 사용합니다.
 Marketplace만 재실행할 때는 Marketplace 토큰만 필요하며 Central과 Plugin Portal 인증 정보나 서명키는 필요하지 않습니다.
-각 재실행도 전체 검증을 거칩니다. GitHub Release는 선택한 대상의 배포 성공 후 생성하거나 갱신합니다.
+태그에서 수동으로 재실행할 때도 같은 커밋의 검증 결과와 산출물을 찾습니다. GitHub Release는 선택한 대상의 배포 성공 후 생성하거나 갱신합니다.
 
 네트워크 오류나 시간 초과로 업로드 결과가 불명확하면 자동으로 재업로드하지 않습니다.
 Central은 Actions 로그와 요약에 표시된 deployment ID로 [Central Portal](https://central.sonatype.com/publishing)을 확인합니다.

@@ -1,0 +1,28 @@
+name: Spotless Bridge PR checks
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  linux:
+    name: Linux CLI and formatter / Gradle 8.14.6 / JDK 21
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.90.0'
+          targets: x86_64-unknown-linux-musl
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test the host CLI and one consumer build
+        run: >-
+          ./gradlew --no-daemon --console=plain
+          -PnativeTarget=x86_64-unknown-linux-musl -PtestGradleVersion=8.14.6
+          nativeSmokeTest check

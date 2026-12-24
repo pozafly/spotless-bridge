@@ -126,9 +126,10 @@ JAVA_HOME=/path/to/jdk21 ./gradlew verifyIdeaPlugin \
 금지된 API 또는 deprecated API 사용은 실패 처리합니다. 검사 중 ZIP 내용이 바뀌어도 실패합니다.
 공개 API인 `Application.runReadAction`으로 기존 읽기 잠금 동작과 2025.3 호환성을 유지합니다.
 
-CI는 ZIP을 한 번 빌드하고 일곱 Verifier job이 같은 artifact를 받아 검사 전후 SHA-256을 확인합니다.
-SDK 다운로드 해시도 확인합니다. 기존 엔진 11개 job은 SDK 없이 실행합니다. 검증 워크플로 자체는 배포하지 않으며,
-태그 릴리스가 이 검증을 재사용한 뒤 검증한 ZIP을 Marketplace에 업로드합니다. [릴리스 안내](maintenance.md)를 참고하세요.
+PR에서는 Linux 한 환경에서 CLI와 포맷 동작을 검사합니다. `main`에서는 엔진 11개 조합을 검사하고 IntelliJ ZIP을 한 번 빌드합니다.
+일곱 Verifier 작업은 같은 ZIP을 받아 검사 전후 SHA-256을 확인합니다. SDK 다운로드 해시도 확인합니다.
+태그 배포는 같은 커밋의 `main` 검증 결과와 산출물을 재사용합니다. 재사용할 수 없으면 전체 검증을 다시 실행합니다.
+자세한 절차는 [릴리스 안내](maintenance.md)를 참고하세요.
 
 Safe Mode에서는 캐시된 연결을 포함한 포맷 요청을 차단합니다. 신뢰는 사용자가 IntelliJ UI에서 부여해야 합니다.
 회귀 테스트는 신뢰 응답을 모킹합니다. 바이너리 검증은 실제 IDE의 Safe Mode, Reformat Code, 저장 동작,
