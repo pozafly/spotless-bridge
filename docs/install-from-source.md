@@ -3,7 +3,7 @@
 English | [한국어](install-from-source.ko.md)
 
 This guide is for building the IntelliJ plugin from source or working on Bridge itself.
-To try the two-hour idle timeout before 0.2.4 is published, build the Gradle plugin locally in step 1.
+If you use Spotless Bridge 0.2.4 from the Gradle Plugin Portal, skip step 1 and start at step 2.
 For everyday usage, see the [README](../README.md).
 
 You need a Spotless Bridge source checkout and **JDK 21**. The examples use these placeholder paths:

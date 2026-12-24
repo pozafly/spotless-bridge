@@ -52,8 +52,6 @@ Bridge requires **Gradle 8.14.3, Spotless 8.0.0, and JDK 17** or newer; see
 
 ### 1. Apply the plugin
 
-To try **0.2.4** before publication, [build it from source](docs/install-from-source.md) and use the local repository.
-
 Add Spotless Bridge to the `plugins` block of your **root** `build.gradle`, next to Spotless:
 
 ```groovy

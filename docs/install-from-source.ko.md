@@ -3,7 +3,7 @@
 [English](install-from-source.md) | 한국어
 
 IntelliJ 플러그인을 소스에서 빌드하거나 Bridge 자체를 개발할 때 참고하는 문서입니다.
-0.2.4 배포 전에 기본 유휴 시간 2시간을 적용하려면 1단계에서 Gradle 플러그인을 로컬 저장소에 게시하세요.
+Gradle Plugin Portal에서 Spotless Bridge 0.2.4를 사용하는 경우 1단계를 건너뛰고 2단계부터 진행하세요.
 일반적인 사용법은 [README](../README.ko.md)를 참고하세요.
 
 Spotless Bridge 소스 디렉터리와 **JDK 21**이 필요합니다. 예시에서는 다음 경로를 실제 위치로 바꿔 사용하세요.

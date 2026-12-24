@@ -52,8 +52,6 @@ Spotless Java 포맷이 설정된 Gradle 프로젝트와 해당 프로젝트의 
 
 ### 1. 플러그인 적용
 
-**0.2.4**를 배포 전에 사용하려면 [소스에서 빌드](docs/install-from-source.ko.md)한 뒤 로컬 저장소를 연결하세요.
-
 **루트** `build.gradle`의 `plugins` 블록에 Spotless와 함께 Spotless Bridge를 추가합니다.
 
 ```groovy

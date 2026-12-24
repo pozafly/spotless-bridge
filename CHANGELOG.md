@@ -2,7 +2,7 @@
 
 All notable changes to Spotless Bridge are documented here.
 
-## [0.2.4] - Unreleased
+## [0.2.4] - 2026-12-24
 
 - Increase the default idle timeout for the shared daemon from 30 minutes to two hours.
 - Skip the IntelliJ loading notification when only the daemon needs to restart.
@@ -105,7 +105,7 @@ The launcher appears after the next Gradle run, and its first call prepares the 
 Initial GitHub release with the Gradle plugin, the IntelliJ adapter, and a Python AI hook script.
 It was not published to the Gradle Plugin Portal.
 
-[0.2.4]: https://github.com/pozafly/spotless-bridge/compare/v0.2.3...HEAD
+[0.2.4]: https://github.com/pozafly/spotless-bridge/releases/tag/v0.2.4
 [0.2.3]: https://github.com/pozafly/spotless-bridge/releases/tag/v0.2.3
 [0.2.2]: https://github.com/pozafly/spotless-bridge/releases/tag/v0.2.2
 [0.2.1]: https://github.com/pozafly/spotless-bridge/releases/tag/v0.2.1
