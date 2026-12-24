@@ -47,7 +47,7 @@ Prettier를 불러와 포맷합니다. Spotless Bridge는 같은 아이디어를
 ## 빠른 시작
 
 Spotless Java 포맷이 설정된 Gradle 프로젝트와 해당 프로젝트의 Gradle wrapper가 필요합니다.
-최소 버전은 **Gradle 8.14.3 · Spotless 8.0.0 · JDK 17**이며, 허용 범위는
+최소 버전은 **Gradle 8.14.3, Spotless 8.0.0, JDK 17**이며, 허용 범위는
 [요구 사항과 호환성](#요구-사항과-호환성)을 참고하세요.
 
 ### 1. 플러그인 적용
@@ -57,11 +57,11 @@ Spotless Java 포맷이 설정된 Gradle 프로젝트와 해당 프로젝트의 
 ```groovy
 plugins {
     id 'com.diffplug.spotless' version '8.10.2'   // 기존 Spotless
-    id 'io.github.pozafly.spotlessbridge' version '0.2.3'
+    id 'io.github.pozafly.spotlessbridge' version '0.2.4'
 }
 ```
 
-Kotlin DSL에서는 `id("io.github.pozafly.spotlessbridge") version "0.2.3"`을 추가합니다.
+Kotlin DSL에서는 `id("io.github.pozafly.spotlessbridge") version "0.2.4"`를 추가합니다.
 기존 Spotless 버전과 규칙은 그대로 두세요. 멀티 프로젝트 빌드라면 Bridge는 루트에 한 번만 적용하고,
 각 모듈의 Spotless 설정은 건드리지 않아도 됩니다.
 
@@ -169,12 +169,12 @@ IntelliJ IDEA의 **Settings → Plugins → Marketplace**에서 **Spotless Bridg
 재시작 안내가 나오면 IDE를 재시작하세요.
 [소스에서 빌드해 설치](docs/install-from-source.ko.md#2-intellij-플러그인-빌드와-설치)할 수도 있습니다.
 
-**0.2.3**의 지원 버전은 IntelliJ IDEA **2025.3~2026.3**이며,
-[검증한 버전 목록](docs/install-from-source.ko.md#게시-없이-동일-zip으로-여러-ide-검증)을 참고하세요.
+**0.2.4**의 지원 버전은 IntelliJ IDEA **2025.3~2026.3**이며,
+[IDE 호환성 검사 대상](docs/install-from-source.ko.md#게시-없이-동일-zip으로-여러-ide-검증)을 참고하세요.
 
 **IDE 플러그인 설치 외에 프로젝트 설정도 필요합니다.** 프로젝트에 Gradle wrapper,
-**8.14.3 이상·10.0 미만의 Gradle**, Java 포맷 규칙을 설정한 **Spotless 8.x**가 있어야 하며,
-루트 프로젝트에 `io.github.pozafly.spotlessbridge` Gradle 플러그인 **0.2.3**를 적용해야 합니다.
+**8.14.3 이상 10.0 미만의 Gradle**, Java 포맷 규칙을 설정한 **Spotless 8.x**가 있어야 하며,
+루트 프로젝트에 `io.github.pozafly.spotlessbridge` Gradle 플러그인 **0.2.4**를 적용해야 합니다.
 [빠른 시작의 플러그인 적용 단계](#1-플러그인-적용)에서 Groovy/Kotlin DSL 예시를 참고한 뒤 Gradle을 동기화하세요.
 각 모듈의 기존 Spotless 설정은 유지합니다. IDE 플러그인만 사용할 때는 AI hook 설정이 필요하지 않습니다.
 
@@ -188,7 +188,7 @@ IDE 플러그인을 설치하고 프로젝트를 준비한 뒤에는 다음과 �
 3. Java 소스 파일에서 **Reformat Code**를 실행하면 Spotless 규칙으로 포맷됩니다.
    첫 요청에서는 Gradle을 실행해 규칙을 읽고 daemon을 시작합니다.
 4. 저장할 때 자동으로 포맷하려면 **Settings → Tools → Actions on Save → Reformat code**에서 **Java / Whole file**을 선택합니다.
-   포맷 결과가 다시 바뀌지 않도록 다른 Java 포매터와 Optimize imports·Rearrange code·Code cleanup 저장 동작은 끄세요.
+   포맷 결과가 다시 바뀌지 않도록 다른 Java 포매터와 Optimize imports, Rearrange code, Code cleanup 저장 동작은 끄세요.
 
 참고 사항:
 
@@ -200,7 +200,7 @@ IDE 플러그인을 설치하고 프로젝트를 준비한 뒤에는 다음과 �
   **Reload Spotless configuration on next format**을 누르세요.
 
 도움이 필요하면 [문제 해결](#문제-해결)을 확인하거나 [이슈를 등록](https://github.com/pozafly/spotless-bridge/issues)하세요.
-IDE·Bridge·Gradle·JDK·Spotless 버전, 재현 단계, 오류 메시지를 함께 적어 주세요.
+IDE, Bridge, Gradle, JDK, Spotless 버전, 재현 단계, 오류 메시지를 함께 적어 주세요.
 [소스 코드](https://github.com/pozafly/spotless-bridge)와 [변경 내역](CHANGELOG.md)은 GitHub에서 확인할 수 있습니다.
 
 ## 어떻게 동작하나요?
@@ -221,7 +221,9 @@ IDE·Bridge·Gradle·JDK·Spotless 버전, 재현 단계, 오류 메시지를 �
 3. 설정이 바뀌었거나, 대상 목록에 없는 파일이거나, daemon이 꺼져 있으면 Gradle로 daemon을 시작하거나 갱신합니다.
 
 daemon은 Gradle 루트마다 하나씩 실행되며, IntelliJ나 Gradle daemon과는 별개라서 IDE를 닫아도 hook 요청을 계속 처리합니다.
-30분 동안 요청이 없으면 종료되고, 다음 요청 때 다시 시작됩니다.
+기본적으로 2시간 동안 요청이 없으면 종료되고, 다음 요청 때 다시 시작됩니다.
+IntelliJ에서 이미 포맷 대상 여부를 확인한 파일을 같은 설정으로 다시 처리할 때는
+daemon을 재시작해도 **Loading Spotless configuration** 알림이 뜨지 않습니다.
 
 ## Gradle 태스크
 
@@ -282,8 +284,8 @@ AI hook에서는 런처를 사용하세요.
 **지원 범위와 제한**
 
 - Bridge는 **Gradle 프로젝트의 Java 파일을 파일 단위로** 포맷합니다. Maven 지원은 준비 중이며, 다른 언어는 지원하지 않습니다.
-- 0.2.0 native CLI는 Linux·macOS·Windows 각각의 x64·ARM64에서 JDK 21·Gradle 8.14.3으로 통합 검사를 통과했습니다.
-  별도의 JDK·Gradle 11개 조합 검사는 Linux와 macOS에서 실행합니다.
+- 0.2.0 native CLI는 Linux, macOS, Windows 각각의 x64와 ARM64에서 JDK 21과 Gradle 8.14.3으로 통합 검사를 통과했습니다.
+  별도의 JDK와 Gradle 11개 조합 검사는 Linux와 macOS에서 실행합니다.
 - Gradle configuration cache, isolated projects, Spotless `ratchetFrom`, 직렬화할 수 없는 포맷 단계는 지원하지 않습니다.
   빌드에서 configuration cache를 켜 두었다면 Bridge 태스크는 `--no-configuration-cache`로 실행하세요.
 - Bridge는 Spotless 내부 API를 사용하므로, Spotless를 업그레이드하면 Bridge도 함께 업데이트해야 할 수 있습니다.
@@ -295,7 +297,7 @@ AI hook에서는 런처를 사용하세요.
 
 ### 검증한 조합
 
-Bridge 0.2.0은 **JDK 17·21**과 **Gradle 8.14.3·8.14.6·9.0.0·9.8.1**의 모든 조합, 그리고 **JDK 25**와 **Gradle 9.8.1** 조합에서 검증했습니다.
+Bridge 0.2.0은 **JDK 17, 21**과 **Gradle 8.14.3, 8.14.6, 9.0.0, 9.8.1**의 모든 조합, 그리고 **JDK 25**와 **Gradle 9.8.1** 조합에서 검증했습니다.
 각 조합에서 Spotless 8.10.2로 전체 회귀 검사를, Spotless 8.0.0으로 포맷 결과 일치 검사를 실행합니다.
 
 ## 변경 내역

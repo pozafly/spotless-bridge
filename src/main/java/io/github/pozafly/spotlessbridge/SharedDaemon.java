@@ -157,7 +157,7 @@ public final class SharedDaemon {
                                 root.relativize(launch).toString(),
                                 root.relativize(snapshot).toString(),
                                 key,
-                                System.getProperty("spotlessBridge.idleSeconds", "1800"))
+                                System.getProperty("spotlessBridge.idleSeconds", "7200"))
                         .directory(root.toFile())
                         .redirectInput(ProcessBuilder.Redirect.from(new File(windows() ? "NUL" : "/dev/null")))
                         .redirectErrorStream(true)

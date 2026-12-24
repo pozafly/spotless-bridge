@@ -3,8 +3,8 @@
 English | [한국어](install-from-source.ko.md)
 
 This guide is for building the IntelliJ plugin from source or working on Bridge itself.
-The Gradle plugin 0.2.3 is available on the Gradle Plugin Portal; IDE users can use that release without
-publishing to a local repository in step 1. For everyday usage, see the [README](../README.md).
+If you use Spotless Bridge 0.2.4 from the Gradle Plugin Portal, skip step 1 and start at step 2.
+For everyday usage, see the [README](../README.md).
 
 You need a Spotless Bridge source checkout and **JDK 21**. The examples use these placeholder paths:
 
@@ -16,7 +16,7 @@ You need a Spotless Bridge source checkout and **JDK 21**. The examples use thes
 Install Rust via rustup before building from source. `native/rust-toolchain.toml` pins Rust 1.90.0;
 Cargo builds the host CLI automatically when Gradle processes resources. The native client has no external crates.
 This prerequisite applies only to Bridge contributors: users of a published plugin do not install Rust.
-Use version `0.2.3` in your consumer when testing this checkout's local repository.
+Use version `0.2.4` in your consumer when testing this checkout's local repository.
 
 ```sh
 ./gradlew testNativeCli nativeSmokeTest
@@ -55,7 +55,7 @@ Once the plugin is on the Plugin Portal, remove the local `maven` entry.
 
 ## 2. Build and install the IntelliJ plugin
 
-In `gradle.properties`, `version=0.2.3` controls the Gradle plugin, native client and IntelliJ plugin versions.
+In `gradle.properties`, `version=0.2.4` controls the Gradle plugin, native client and IntelliJ plugin versions.
 The release workflow uses this shared version to locate the verified IntelliJ ZIP.
 
 Build with JDK 21 and the **2025.3 (IU-253.28294.334)** SDK, the minimum supported IDE.
@@ -77,7 +77,7 @@ Adapter bytecode is Java 21; the engine remains Java 17.
 The ZIP declares builds `253.28294.334` through `263.*` (2025.3–2026.3).
 
 In IntelliJ, open **Settings → Plugins → gear menu → Install Plugin from Disk…** and select
-`build/distributions/spotless-bridge-0.2.3.zip`. If you installed an earlier development build,
+`build/distributions/spotless-bridge-0.2.4.zip`. If you installed an earlier development build,
 disable or uninstall it first. Then follow [IntelliJ IDEA setup](../README.md#intellij-idea).
 
 ### Verify the same ZIP across IDE versions without publishing
@@ -106,7 +106,7 @@ verdicts and zero deprecated API usages. All six Safe Mode and formatting-result
 The verified ZIP SHA-256 is `362fccaf5b69343f553b7885acef077f9ac2199998e2a2ffa4dcb8b1ad7a78e0`.
 Reports are in `build/reports/plugin-verifier/`; `plugin-sha256.txt` identifies the exact checked ZIP.
 These are automated binary compatibility and regression checks; manual IDE UI checks and Marketplace
-upload/review are separate. The native CLI and engine compatibility suite were not re-run for this IDE update.
+upload/review are separate. The native CLI and engine compatibility suite were not re-run for the 0.2.3 IDE update.
 
 The three deprecated read-action usages reported for Marketplace version 0.2.1 on 2026.1.5 and
 2026.2.3 are replaced with `Application.runReadAction`. Both versions now report `Compatible` without
@@ -116,7 +116,7 @@ To verify an already built ZIP against one pinned version without compiling it a
 
 ```sh
 JAVA_HOME=/path/to/jdk21 ./gradlew verifyIdeaPlugin \
-  -PideaPluginZip=/absolute/path/spotless-bridge-0.2.3.zip \
+  -PideaPluginZip=/absolute/path/spotless-bridge-0.2.4.zip \
   -PideaVerifyVersion=2026.2.3 -PideaSdkRoot=/path/to/sdk-root
 ```
 
@@ -126,10 +126,11 @@ binary compatibility errors, forbidden API usage and deprecated API usage fail v
 checks that the ZIP has not changed during verification. The public `Application.runReadAction` API preserves
 existing read locking and 2025.3 compatibility.
 
-CI builds the ZIP once, then seven verifier jobs download the same artifact and check its SHA-256 before
-and after verification. SDK downloads are also hash-checked. The existing 11 engine jobs remain independent
-of IDE SDKs. The verification workflow does not publish. Tag releases reuse these checks and upload the verified
-ZIP to Marketplace; see the [release guide (Korean)](maintenance.md).
+Pull requests check the CLI and formatter on Linux. On `main`, CI runs all 11 engine combinations and builds
+the IntelliJ ZIP once. Seven verifier jobs check the same ZIP's SHA-256 before and after verification.
+SDK downloads are also hash-checked. Tag releases reuse the successful `main` run and its artifacts for the
+exact same commit. If either is unavailable, the release runs the full suite before publishing.
+See the [release guide (Korean)](maintenance.md).
 
 Safe Mode blocks formatting, including cached clients. Trust must be granted through IntelliJ's UI.
 The regression tests mock the trust response. Binary verification does not replace testing actual Safe Mode,

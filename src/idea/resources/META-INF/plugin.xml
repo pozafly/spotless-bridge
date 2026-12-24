@@ -43,7 +43,7 @@
         </ul>
         <h3>요구 사항</h3>
         <p>IntelliJ IDEA 2025.3~2026.3와 Gradle wrapper가 있는 프로젝트가 필요합니다.
-        Gradle 8.14.3 이상·10.0 미만, Java 포맷 규칙이 설정된 Spotless 8.x, JDK 17 이상을 사용하세요.
+        Gradle 8.14.3 이상 10.0 미만, Java 포맷 규칙이 설정된 Spotless 8.x, JDK 17 이상을 사용하세요.
         Gradle과 포매터 버전에 따라 더 높은 JDK가 필요할 수 있습니다.</p>
         <p>프로젝트에 <b>Spotless Bridge Gradle 플러그인도 적용되어 있어야 합니다.</b>
         IDE 플러그인이 Spotless를 대신 설치하거나 설정해 주지는 않습니다.</p>
@@ -71,18 +71,16 @@
         <a href="https://github.com/pozafly/spotless-bridge">소스 코드</a></p>
     ]]></description>
     <change-notes><![CDATA[
-        <p><b>IntelliJ plugin ${version}</b> — compatibility maintenance.</p>
+        <p><b>IntelliJ plugin ${version}</b></p>
         <ul>
-            <li>Remove three deprecated IntelliJ API usages while preserving read locking and formatting behavior.</li>
-            <li>Extend support to IntelliJ IDEA 2025.3–2026.3.</li>
-            <li>Continue using Spotless Bridge Gradle plugin ${version}; no project configuration changes are needed.</li>
+            <li>IntelliJ skips the loading notification when only the daemon needs to restart.</li>
+            <li>Update the Spotless Bridge Gradle plugin to ${version} to extend the default idle timeout from 30 minutes to two hours.</li>
         </ul>
         <h3>한국어</h3>
-        <p><b>IntelliJ 플러그인 ${version}</b> — 호환성 개선.</p>
+        <p><b>IntelliJ 플러그인 ${version}</b></p>
         <ul>
-            <li>기존 읽기 잠금과 포맷 동작을 유지하면서 deprecated IntelliJ API 사용 3곳을 제거했습니다.</li>
-            <li>IntelliJ IDEA 2025.3~2026.3 지원으로 확장합니다.</li>
-            <li>Spotless Bridge Gradle 플러그인은 ${version}을 그대로 사용합니다. 프로젝트 설정 변경은 필요하지 않습니다.</li>
+            <li>데몬만 다시 시작할 때는 IntelliJ에서 설정 로딩 알림을 표시하지 않습니다.</li>
+            <li>Spotless Bridge Gradle 플러그인을 ${version}로 업데이트하면 기본 유휴 시간이 30분에서 2시간으로 늘어납니다.</li>
         </ul>
         <p><a href="https://github.com/pozafly/spotless-bridge/blob/main/CHANGELOG.md">Full changelog / 전체 변경 내역</a></p>
     ]]></change-notes>
